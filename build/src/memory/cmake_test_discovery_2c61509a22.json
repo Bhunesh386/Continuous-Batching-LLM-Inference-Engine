@@ -1,0 +1,28 @@
+{
+  "tests": 2,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "BlockAllocatorStub",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "Phase0CompilationSmoke",
+          "file": "\/run\/media\/bhunesh\/9c6201c5-2193-4cfd-a363-8d3411e662e4\/Continuous-Batching-LLM-Inference-Engine\/src\/memory\/tests\/test_block_allocator.cpp",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "name": "PageTableStub",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "Phase0CompilationSmoke",
+          "file": "\/run\/media\/bhunesh\/9c6201c5-2193-4cfd-a363-8d3411e662e4\/Continuous-Batching-LLM-Inference-Engine\/src\/memory\/tests\/test_page_table.cpp",
+          "line": 11
+        }
+      ]
+    }
+  ]
+}

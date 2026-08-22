@@ -1,0 +1,5 @@
+if(EXISTS "/run/media/bhunesh/9c6201c5-2193-4cfd-a363-8d3411e662e4/Continuous-Batching-LLM-Inference-Engine/build/src/memory/pie_memory_tests[1]_tests.cmake")
+  include("/run/media/bhunesh/9c6201c5-2193-4cfd-a363-8d3411e662e4/Continuous-Batching-LLM-Inference-Engine/build/src/memory/pie_memory_tests[1]_tests.cmake")
+else()
+  add_test(pie_memory_tests_NOT_BUILT pie_memory_tests_NOT_BUILT)
+endif()

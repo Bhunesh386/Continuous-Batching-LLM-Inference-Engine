@@ -1,0 +1,4 @@
+# bench/reports/
+# Benchmark reports are written here by the benchmark scripts.
+# Phase 5: p50/p95/p99 latency CSVs, GPU utilization logs, fragmentation time-series.
+# This file exists only to ensure git tracks the directory.

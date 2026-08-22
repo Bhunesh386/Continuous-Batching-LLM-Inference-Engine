@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -Wl,--dependency-file=CMakeFiles/pie_memory_tests.dir/link.d CMakeFiles/pie_memory_tests.dir/tests/test_block_allocator.cpp.o CMakeFiles/pie_memory_tests.dir/tests/test_page_table.cpp.o -o pie_memory_tests  libpie_memory.a ../../lib/libgtest_main.a ../../lib/libgtest.a

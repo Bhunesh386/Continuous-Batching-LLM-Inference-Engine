@@ -1,0 +1,67 @@
+# syntax=docker/dockerfile:1
+# ─── Base: NGC PyTorch image with CUDA toolkit (Ampere-compatible) ────────────
+FROM nvcr.io/nvidia/pytorch:24.04-py3
+
+# ─── Environment ─────────────────────────────────────────────────────────────
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    POETRY_VERSION=1.8.3 \
+    POETRY_HOME="/opt/poetry" \
+    POETRY_NO_INTERACTION=1 \
+    POETRY_VIRTUALENVS_IN_PROJECT=true \
+    PATH="/opt/poetry/bin:$PATH"
+
+# ─── System dependencies ──────────────────────────────────────────────────────
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        cmake \
+        ninja-build \
+        protobuf-compiler \
+        libprotobuf-dev \
+        git \
+        curl \
+        wget \
+        build-essential \
+        libgtest-dev \
+        clang-format \
+        lsof \
+    && rm -rf /var/lib/apt/lists/*
+
+# ─── Poetry ───────────────────────────────────────────────────────────────────
+RUN curl -sSL https://install.python-poetry.org | python3 -
+
+# ─── Workspace ────────────────────────────────────────────────────────────────
+WORKDIR /workspace
+
+# Install Python deps first (cache layer)
+COPY pyproject.toml ./
+# Lock file may not exist yet on first build; fall back to lock generation
+RUN poetry install --no-root --no-ansi || poetry lock && poetry install --no-root --no-ansi
+
+# Copy the rest of the project
+COPY . .
+
+# ─── Generate gRPC stubs ──────────────────────────────────────────────────────
+RUN poetry run python -m grpc_tools.protoc \
+        -I proto \
+        --python_out=src/paged_infer_engine/serving/proto \
+        --grpc_python_out=src/paged_infer_engine/serving/proto \
+        proto/inference.proto || true
+
+# ─── Build C++ core ───────────────────────────────────────────────────────────
+RUN cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -GNinja && \
+    cmake --build build --parallel $(nproc) || true
+
+# ─── Sanity-check the GPU/framework stack ─────────────────────────────────────
+# (Runs at image build time to catch broken environments early)
+# This will only succeed if a GPU is available during build (--gpus all).
+# Silenced with || true so the image always builds; runtime check in entrypoint.
+RUN python3 -c "import torch; print('PyTorch', torch.__version__)" && \
+    python3 -c "import triton; print('Triton', triton.__version__)" && \
+    python3 -c "import torch; ok=torch.cuda.is_available(); print('CUDA available:', ok)"
+
+# ─── Entrypoint ──────────────────────────────────────────────────────────────
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["bash"]

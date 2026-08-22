@@ -1,0 +1,2 @@
+/usr/bin/ar qc libpie_scheduler.a CMakeFiles/pie_scheduler.dir/continuous_batcher.cpp.o CMakeFiles/pie_scheduler.dir/priority_queue.cpp.o
+/usr/bin/ranlib libpie_scheduler.a

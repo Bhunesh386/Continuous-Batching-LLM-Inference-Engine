@@ -1,0 +1,28 @@
+{
+  "tests": 2,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "BatcherSchedulingStub",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "Phase0CompilationSmoke",
+          "file": "\/run\/media\/bhunesh\/9c6201c5-2193-4cfd-a363-8d3411e662e4\/Continuous-Batching-LLM-Inference-Engine\/src\/scheduler\/tests\/test_batcher_scheduling.cpp",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "name": "PriorityQueueConcurrencyStub",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "Phase0CompilationSmoke",
+          "file": "\/run\/media\/bhunesh\/9c6201c5-2193-4cfd-a363-8d3411e662e4\/Continuous-Batching-LLM-Inference-Engine\/src\/scheduler\/tests\/test_priority_queue_concurrency.cpp",
+          "line": 7
+        }
+      ]
+    }
+  ]
+}

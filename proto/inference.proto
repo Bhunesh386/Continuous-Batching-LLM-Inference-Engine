@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package inference;
+
+option java_multiple_files = true;
+option java_package = "io.paged_infer_engine.inference";
+
+// ─── Message Definitions ──────────────────────────────────────────────────
+
+// Sampling parameters sent with each request.
+message SamplingParams {
+    float   temperature      = 1;   // 0.0 = greedy, > 0.0 = stochastic
+    float   top_p            = 2;   // nucleus sampling threshold (0–1)
+    float   top_k            = 3;   // top-k filtering (0 = disabled)
+    float   repetition_penalty = 4; // 1.0 = no penalty
+    uint32  max_new_tokens   = 5;   // hard upper bound on output tokens
+    bool    use_speculative  = 6;   // enable speculative decoding for this req
+}
+
+// Submitted by a client to start a generation.
+message GenerateRequest {
+    string  request_id       = 1;   // client-assigned; must be unique per session
+    string  prompt           = 2;   // raw text prompt
+    repeated int32 input_ids = 3;   // alternative: pre-tokenized input
+    SamplingParams params    = 4;
+    uint32  priority         = 5;   // 0 = highest; used by scheduler for ordering
+}
+
+// Sent by the server once per generated token (streaming RPC).
+message GenerateResponse {
+    string  request_id       = 1;
+    int32   token_id         = 2;   // generated token id
+    string  token_text       = 3;   // decoded piece (for convenience)
+    bool    is_final         = 4;   // true on the last token in the sequence
+    float   cumulative_log_prob = 5;
+    uint32  tokens_generated = 6;   // running count including this token
+    FinishReason finish_reason = 7;
+}
+
+enum FinishReason {
+    FINISH_REASON_UNSPECIFIED = 0;
+    FINISH_REASON_EOS         = 1;  // model produced <eos>
+    FINISH_REASON_MAX_TOKENS  = 2;  // hit max_new_tokens limit
+    FINISH_REASON_PREEMPTED   = 3;  // scheduler preempted due to OOM
+    FINISH_REASON_CANCELLED   = 4;  // client cancelled
+}
+
+// Health check
+message HealthRequest {}
+message HealthResponse {
+    bool    healthy          = 1;
+    string  engine_version   = 2;
+    uint32  active_requests  = 3;
+    float   kv_cache_occupancy = 4;  // 0.0–1.0
+    float   kv_cache_fragmentation = 5;
+}
+
+// ─── Service Definition ───────────────────────────────────────────────────
+
+service InferenceService {
+    // Primary generation RPC — server streams one token per response message.
+    rpc Generate(GenerateRequest) returns (stream GenerateResponse);
+
+    // Health / readiness probe.
+    rpc Health(HealthRequest) returns (HealthResponse);
+}

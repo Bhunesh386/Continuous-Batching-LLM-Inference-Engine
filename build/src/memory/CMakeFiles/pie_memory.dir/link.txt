@@ -1,0 +1,2 @@
+/usr/bin/ar qc libpie_memory.a CMakeFiles/pie_memory.dir/block_allocator.cpp.o CMakeFiles/pie_memory.dir/page_table.cpp.o CMakeFiles/pie_memory.dir/physical_block_pool.cpp.o
+/usr/bin/ranlib libpie_memory.a

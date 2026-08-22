@@ -1,0 +1,59 @@
+[tool.poetry]
+name = "paged-infer-engine"
+version = "0.1.0"
+description = "High-throughput LLM inference engine: continuous batching, paged KV-cache, PagedAttention, speculative decoding"
+authors = ["paged-infer-engine contributors"]
+license = "MIT"
+readme = "README.md"
+packages = [
+    { include = "paged_infer_engine", from = "src" },
+]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+torch = "^2.3"
+triton = "^2.3"
+grpcio = "^1.64"
+grpcio-tools = "^1.64"
+protobuf = "^5.27"
+prometheus-client = "^0.20"
+websockets = "^12.0"
+pybind11 = "^2.12"
+numpy = "^1.26"
+aiohttp = "^3.9"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2"
+pytest-asyncio = "^0.23"
+pytest-benchmark = "^4.0"
+hypothesis = "^6.100"
+black = "^24.4"
+ruff = "^0.4"
+mypy = "^1.10"
+
+[tool.poetry.scripts]
+# Entry points — filled in Phase 5
+# paged-infer-server = "paged_infer_engine.serving.grpc_server:main"
+
+[build-system]
+requires = ["poetry-core>=1.9"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["src", "tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+ignore_missing_imports = true
